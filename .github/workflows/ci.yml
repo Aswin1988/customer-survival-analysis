@@ -1,0 +1,37 @@
+name: Checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install 3.12.12
+      - run: uv venv --python 3.12.12
+      - name: Install and check dependencies
+        run: |
+          uv pip install -c requirements/validated-constraints.txt -r requirements-notebook.txt -r requirements/dev.txt
+          uv pip check
+      - name: Lint and format
+        run: |
+          uv run --no-project ruff check .
+          uv run --no-project ruff format --check .
+      - name: Regenerate Dataset A
+        run: uv run --no-project python verify_baseline.py
+      - name: Test
+        run: uv run --no-project python -m unittest discover -v
+      - name: Execute notebook smoke test
+        run: uv run --no-project python examples/notebook_smoke.py

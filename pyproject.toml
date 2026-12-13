@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "customer-survival-intelligence"
+version = "0.1.0"
+description = "Synthetic survival analysis and retention campaign economics"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+authors = [{name = "Aswini Kumar Palo"}]
+dynamic = ["dependencies", "optional-dependencies"]
+
+[project.scripts]
+customer-survival = "customer_survival.advanced:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.dynamic.optional-dependencies]
+dev = {file = ["requirements/dev.txt"]}
+notebook = {file = ["requirements/notebook.txt"]}
+lab = {file = ["requirements/lab.txt"]}
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["analysis.py", "tests/test_analysis.py", "phase2-validation", "phase3-output", "phase3-validation", "reports", ".uv-cache", ".venv-phase3", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
